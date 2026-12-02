@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>일본어 퀴즈 노트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study
+   IDEA a ring-bound vocabulary card (単語カード) like the textbook's tag, stamped with a red hanko when right
+   PICTURE one large card in the centre: the verb or question, four answer chips, the rule revealed on answer
+   COLOUR white ground, deep indigo band, vermilion hanko accent, soft indigo tint
+   TYPE Zen Maru Gothic for Japanese + Noto Sans KR
+   LAYOUT laptop: indigo header with score, tabs, card centred 640px; phone: header, tabs, card full width */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1226);--ink:light-dark(#141833,#eef0fb);--mute:light-dark(#5b6080,#a9aed0);--ind:light-dark(#22306e,#1b2350);--tint:light-dark(#eef1fb,#1a2045);--line:light-dark(#d6dbef,#2d3563);--red:#e2432a;--ok:light-dark(#0f8a5a,#3fd093);--card:light-dark(#ffffff,#161b3a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;margin:0}
+.jp{font-family:"Zen Maru Gothic","Noto Sans KR",sans-serif}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{background:#22306e;color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px);padding-bottom:28px}
+.wrap{max-width:880px;margin:0 auto}
+.hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
+h1{font:900 clamp(30px,5vw,44px)/1.05 "Zen Maru Gothic",sans-serif;letter-spacing:-.02em;margin:0}
+.sub{color:#c9d0f5;margin:6px 0 0}
+.score{display:flex;gap:20px}
+.score div{text-align:right}
+.score b{display:block;font:800 30px/1 "Noto Sans KR";font-variant-numeric:tabular-nums}
+.score span{font-size:13px;color:#c9d0f5}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding-block:18px}
+nav button{font:600 15px "Noto Sans KR";padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+nav button[aria-selected=true]{background:var(--ind);color:#fff;border-color:var(--ind)}
+.deck{position:relative;max-width:640px;margin:0 auto 18px}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px clamp(18px,4vw,34px) 24px;box-shadow:0 10px 0 -4px var(--tint),0 20px 0 -8px color-mix(in srgb,var(--tint) 70%,transparent)}
+.ring{position:absolute;top:18px;left:18px;width:22px;height:22px;border-radius:50%;border:4px solid var(--line);background:var(--bg)}
+.meta{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);padding-left:34px}
+.q{text-align:center;margin:26px 0 6px;font-weight:900;font-size:clamp(34px,8vw,56px);line-height:1.1;letter-spacing:-.01em}
+.qs{text-align:center;color:var(--mute);margin:0 0 22px;font-size:15px}
+.opts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.opts button{font:700 22px "Zen Maru Gothic","Noto Sans KR";padding:14px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:60px}
+.opts.kr button{font:600 16px "Noto Sans KR"}
+.opts button:hover:not(:disabled){border-color:var(--ind)}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.opts button.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--bg))}
+.opts button:disabled{cursor:default}
+.exp{margin-top:18px;padding:14px 16px;border-radius:12px;background:var(--tint);font-size:15px}
+.exp b{color:var(--ind)}
+:root[data-theme=dark] .exp b{color:#a9b8ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .exp b{color:#a9b8ff}}
+.hanko{position:absolute;top:16px;right:18px;width:64px;height:64px;border:3px solid var(--red);border-radius:50%;color:var(--red);display:grid;place-items:center;font:900 22px "Zen Maru Gothic";transform:rotate(-12deg) scale(.4);opacity:0;transition:.25s}
+.hanko.on{opacity:.9;transform:rotate(-12deg) scale(1)}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.btn{font:700 16px "Noto Sans KR";padding:12px 22px;border-radius:12px;border:0;background:var(--ind);color:#fff;cursor:pointer;min-height:48px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.done{text-align:center;padding:20px 0}
+.done .big{font:900 64px/1 "Zen Maru Gothic";color:var(--red)}
+section.notes{max-width:880px;margin:0 auto;padding-bottom:40px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:var(--card)}
+.panel h3{margin:0 0 10px;font-size:18px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.jp{font-size:17px;white-space:nowrap}
+.warn{color:var(--red);font-weight:700}
+ul{margin:0;padding-left:18px}li{margin:3px 0}
+.foot{color:var(--mute);font-size:13px;text-align:center;padding-bottom:28px}
+@media(max-width:600px){.opts button{font-size:20px}.score b{font-size:24px}}
+@media(prefers-reduced-motion:reduce){.hanko{transition:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<header class="band"><div class="wrap hd">
+  <div><h1>일본어 퀴즈 노트</h1><p class="sub">12월 7일(월) 오후 2:30 퀴즈 · て형 · 일본 문화 · 연호 · 도쿄 명소</p></div>
+  <div class="score"><div><b id="sc">0</b><span>맞힘</span></div><div><b id="sw">0</b><span>틀림</span></div></div>
+</div></header>
+
+<div class="band"><div class="wrap">
+  <nav role="tablist">
+    <button id="t-te" role="tab" aria-selected="true">て형 연습</button>
+    <button id="t-cul" role="tab" aria-selected="false">문화·연호 퀴즈</button>
+    <button id="t-mix" role="tab" aria-selected="false">전체 섞기</button>
+    <button id="t-note" role="tab" aria-selected="false">요점 정리</button>
+  </nav>
+  <div id="play" class="deck"></div>
+</div></div>
+
+<section class="band notes" id="notes" hidden>
+  <div class="grid2">
+    <div class="panel"><h3>1그룹 て형 규칙</h3><div class="scroll"><table>
+      <tr><th>어미</th><th>바뀜</th><th>예</th></tr>
+      <tr><td class="jp">く</td><td class="jp">いて</td><td class="jp">書く → 書いて</td></tr>
+      <tr><td class="jp">ぐ</td><td class="jp">いで</td><td class="jp">泳ぐ → 泳いで</td></tr>
+      <tr><td class="jp">う・つ・る</td><td class="jp">って</td><td class="jp">買う → 買って</td></tr>
+      <tr><td class="jp">ぬ・ぶ・む</td><td class="jp">んで</td><td class="jp">遊ぶ → 遊んで</td></tr>
+      <tr><td class="jp">す</td><td class="jp">して</td><td class="jp">話す → 話して</td></tr>
+    </table></div></div>
+    <div class="panel"><h3>2·3그룹과 예외</h3><ul>
+      <li>2그룹: る 빼고 て — <span class="jp">食べる → 食べて, 見る → 見て</span></li>
+      <li>3그룹: <span class="jp">する → して, くる → きて</span></li>
+      <li>예외 1그룹(る지만 って): <span class="jp">帰る・入る・知る・切る・走る</span></li>
+      <li class="warn">行く → 行って (いいて ✕)</li>
+    </ul></div>
+    <div class="panel"><h3>て형 뒤에 붙는 표현</h3><table>
+      <tr><td class="jp">〜ください</td><td>~해 주세요</td></tr>
+      <tr><td class="jp">〜から</td><td>~하고 나서</td></tr>
+      <tr><td class="jp">〜いる</td><td>~하고 있다</td></tr>
+      <tr><td class="jp">〜も</td><td>~해도</td></tr>
+      <tr><td class="jp">〜みる</td><td>~해 보다</td></tr>
+      <tr><td class="jp">〜はいけない</td><td>~해서는 안 된다</td></tr>
+    </table></div>
+    <div class="panel"><h3>세계유산 27개 (문화 22 + 자연 5)</h3><ul>
+      <li>호류지·나라 문화재 — 나라현</li>
+      <li><b>히메지성 — 효고현</b></li>
+      <li>교토 문화재 — 교토부</li>
+      <li>원폭돔·이쓰쿠시마 신사 — 히로시마현</li>
+      <li><b>시라카와 마을 — 기후현</b> (자연)</li>
+      <li>시레토코 — 홋카이도 (자연)</li>
+      <li>야쿠시마 — 가고시마현 (자연)</li>
+    </ul></div>
+    <div class="panel"><h3>주요 공휴일</h3><ul>
+      <li>1/1 설날 (양력)</li><li><b>1월 둘째 월요일</b> 성년의 날</li>
+      <li>3/21 춘분의 날 · 9/21 추분의 날</li><li>5/5 어린이날</li>
+      <li><b>7월 셋째 월요일</b> 바다의 날</li><li>8/11 산의 날</li>
+      <li class="warn">12/25는 공휴일 아님</li>
+    </ul></div>
+    <div class="panel"><h3>도쿄 관광명소</h3><ul class="jp">
+      <li>東京タワー 도쿄타워</li><li>お台場(おだいば) 오다이바</li>
+      <li>浅草(あさくさ)・浅草寺(せんそうじ)</li><li>東京スカイツリー 스카이트리</li>
+      <li>東京都庁展望台 도청 전망대</li><li>新宿(しんじゅく) 신주쿠</li>
+    </ul></div>
+    <div class="panel"><h3>연호 (元号 げんごう)</h3><div class="scroll"><table>
+      <tr><th>연호</th><th>읽기</th><th>기간</th></tr>
+      <tr><td class="jp">明治</td><td class="jp">めいじ</td><td>1868~1912</td></tr>
+      <tr><td class="jp">大正</td><td class="jp">たいしょう</td><td>1912~1926</td></tr>
+      <tr><td class="jp">昭和</td><td class="jp">しょうわ</td><td>1926~1989</td></tr>
+      <tr><td class="jp">平成</td><td class="jp">へいせい</td><td>1989~2019</td></tr>
+      <tr><td class="jp">令和</td><td class="jp">れいわ</td><td>2019~현재</td></tr>
+    </table></div></div>
+    <div class="panel"><h3>연호 계산</h3><ul>
+      <li>순서: 메이 → 타이쇼 → 쇼와 → 헤이세이 → 레이와</li>
+      <li><b>令和 = 서기 − 2018</b> → 2026년 = 令和8年</li>
+      <li>平成 = 서기 − 1988 → 2000년 = 平成12年</li>
+      <li>昭和 = 서기 − 1925 → 1988년 = 昭和63年</li>
+      <li>첫해는 <span class="jp">元年(がんねん)</span> — 令和元年 = 2019년</li>
+    </ul></div>
+  </div>
+</section>
+<p class="foot band">교수님 수업 자료(て형·세계유산·공휴일·도쿄 명소), 교재 て형 표, 연호로 만들었어요.</p>
+
+<script>
+{
+const V=[
+['書く','かく','か','いて','く → いて'],['聞く','きく','き','いて','く → いて'],['働く','はたらく','はたら','いて','く → いて'],
+['泳ぐ','およぐ','およ','いで','ぐ → いで'],['脱ぐ','ぬぐ','ぬ','いで','ぐ → いで'],
+['会う','あう','あ','って','う → って'],['買う','かう','か','って','う → って'],['習う','ならう','なら','って','う → って'],
+['待つ','まつ','ま','って','つ → って'],['作る','つくる','つく','って','る → って'],['撮る','とる','と','って','る → って'],
+['帰る','かえる','かえ','って','예외 1그룹! る지만 って'],['入る','はいる','はい','って','예외 1그룹! る지만 って'],
+['知る','しる','し','って','예외 1그룹! る지만 って'],['切る','きる','き','って','예외 1그룹! る지만 って'],['走る','はしる','はし','って','예외 1그룹! る지만 って'],
+['死ぬ','しぬ','し','んで','ぬ → んで'],['遊ぶ','あそぶ','あそ','んで','ぶ → んで'],['飲む','のむ','の','んで','む → んで'],
+['読む','よむ','よ','んで','む → んで'],['休む','やすむ','やす','んで','む → んで'],['住む','すむ','す','んで','む → んで'],
+['話す','はなす','はな','して','す → して'],['出す','だす','だ','して','す → して'],
+['行く','いく','い','って','유일한 예외! く지만 って',['いいて','いきて','いんで']],
+['見る','みる','み','て','2그룹: る 빼고 て',['みって','みんで','みいて']],['食べる','たべる','たべ','て','2그룹: る 빼고 て'],
+['起きる','おきる','おき','て','2그룹: る 빼고 て',['おいて','おきって','おきんで']],['寝る','ねる','ね','て','2그룹: る 빼고 て',['ねって','ねんで','ねいて']],
+['教える','おしえる','おしえ','て','2그룹: る 빼고 て'],['見せる','みせる','みせ','て','2그룹: る 빼고 て'],['迎える','むかえる','むかえ','て','2그룹: る 빼고 て'],
+['する','する','し','て','3그룹: する → して',['すって','すして','しって']],['来る','くる','き','て','3그룹: くる → きて',['くって','くんで','こって']],
+['勉強する','べんきょうする','べんきょうし','て','3그룹: する → して',['べんきょうすって','べんきょうさって','べんきょうしって']]
+];
+const ENDS=['いて','いで','って','んで','して','て'];
+const teQ=V.map(([k,r,b,e,rule,d])=>{const a=b+e;let w=d?d.filter(x=>x!==a):ENDS.filter(x=>x!==e).map(x=>b+x);return{q:k,s:r+' 의 て형은?',a,w,exp:`<b>${a}</b> — ${rule}`,jp:1}});
+const C=[
+['히메지성은 어느 현?','효고현',['나라현','기후현','교토부'],'히메지성 = 효고현'],
+['호류지(법륭사)는 어느 현?','나라현',['효고현','히로시마현','교토부'],'호류지·나라 문화재 = 나라현'],
+['원폭돔과 이쓰쿠시마 신사는?','히로시마현',['나라현','가고시마현','기후현'],'둘 다 히로시마현'],
+['시라카와 마을은 어느 현?','기후현',['홋카이도','효고현','가고시마현'],'시라카와 마을 = 기후현'],
+['시레토코는 어디?','홋카이도',['기후현','가고시마현','교토부'],'시레토코 = 홋카이도 (자연유산)'],
+['야쿠시마는 어느 현?','가고시마현',['홋카이도','히로시마현','나라현'],'야쿠시마 = 가고시마현 (자연유산)'],
+['일본 세계유산은 모두 몇 개? (자료 기준)','27개',['22개','25개','30개'],'문화 22 + 자연 5 = 27'],
+['자연유산은 몇 개?','5개',['3개','7개','22개'],'자연유산 5개, 문화유산 22개'],
+['성년의 날은?','1월 둘째 월요일',['1월 1일','7월 셋째 월요일','3월 21일'],'성년의 날 = 1월 제2 월요일'],
+['바다의 날은?','7월 셋째 월요일',['8월 11일','1월 둘째 월요일','5월 5일'],'바다의 날 = 7월 제3 월요일'],
+['산의 날은?','8월 11일',['7월 셋째 월요일','9월 21일','5월 5일'],'산의 날 = 8/11'],
+['일본의 법정 공휴일이 아닌 날은?','12월 25일',['5월 5일','8월 11일','1월 1일'],'크리스마스는 공휴일이 아니에요'],
+['일본은 설날을 언제 지낼까?','양력 1월 1일',['음력 1월 1일','2월 11일','3월 21일'],'일본은 양력으로 설을 지내요'],
+['浅草寺의 읽는 법은?','せんそうじ',['あさくさじ','あさくさでら','せんそうでら'],'浅草=あさくさ, 浅草寺=せんそうじ',1],
+['お台場의 읽는 법은?','おだいば',['おたいじょう','おだいじょう','おたいば'],'お台場 = おだいば',1],
+['新宿의 읽는 법은?','しんじゅく',['しんしゅく','あたらじゅく','しんやど'],'新宿 = しんじゅく',1],
+['〜てはいけない의 뜻은?','~해서는 안 된다',['~해도 된다','~해 보다','~하고 나서'],'금지 표현이에요'],
+['〜てから의 뜻은?','~하고 나서',['~해 주세요','~해도','~하고 있다'],'て형 + から = ~하고 나서'],
+['〜てみる의 뜻은?','~해 보다',['~하고 있다','~해 주세요','~해서는 안 된다'],'て형 + みる = ~해 보다'],
+['〜ても의 뜻은?','~해도',['~하고 나서','~해 보다','~해 주세요'],'て형 + も = ~해도'],
+['令和의 읽는 법은?','れいわ',['れいも','りょうわ','れいか'],'令和 = れいわ (2019~현재)',1],
+['平成의 읽는 법은?','へいせい',['へいなり','ひらせい','べいせい'],'平成 = へいせい (1989~2019)',1],
+['昭和의 읽는 법은?','しょうわ',['しょうや','しょわ','じょうわ'],'昭和 = しょうわ (1926~1989)',1],
+['明治의 읽는 법은?','めいじ',['めいち','みんじ','めいた'],'明治 = めいじ (1868~1912)',1],
+['大正의 읽는 법은?','たいしょう',['だいせい','おおまさ','たいせい'],'大正 = たいしょう (1912~1926)',1],
+['올해(2026년)는 令和 몇 년?','令和8年',['令和6年','令和7年','令和9年'],'令和 = 서기 − 2018 → 2026 − 2018 = 8',1],
+['令和元年은 서기 몇 년?','2019년',['2018년','2020년','1989년'],'元年(がんねん) = 첫해. 令和元年 = 2019년'],
+['연호를 오래된 순서대로 바르게 나열한 것은?','明治→大正→昭和→平成→令和',['大正→明治→昭和→平成→令和','明治→昭和→大正→平成→令和','明治→大正→平成→昭和→令和'],'메이 → 타이쇼 → 쇼와 → 헤이세이 → 레이와'],
+['2000년은 平成 몇 년?','平成12年',['平成10年','平成11年','平成13年'],'平成 = 서기 − 1988 → 2000 − 1988 = 12',1]
+].map(([q,a,w,exp,jp])=>({q,s:'',a,w,exp,kr:!jp,jp}));
+const $=id=>document.getElementById(id);
+let sc=0,sw=0,deck=[],i=0,mode='te',miss=[];
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+function start(m,list){mode=m;deck=shuf(list||(m==='te'?teQ:m==='cul'?C:[...teQ,...C])).slice(0,m==='mix'?30:999);i=0;miss=[];render()}
+function render(){
+  const p=$('play');
+  if(i>=deck.length){const n=deck.length,ok=n-miss.length;p.innerHTML=`<div class="card"><span class="ring"></span><div class="done"><div class="big">${ok}/${n}</div><p>${miss.length?'틀린 것만 다시 풀어 보세요.':'전부 맞혔어요. 퀴즈 준비 끝!'}</p><div class="row">${miss.length?'<button class="btn" id="re">틀린 것만 다시</button>':''}<button class="btn ghost" id="again">처음부터</button></div></div></div>`;
+    if(miss.length)$('re').onclick=()=>start(mode,miss.slice());$('again').onclick=()=>start(mode);return}
+  const c=deck[i],opts=shuf([c.a,...shuf(c.w).slice(0,3)]);
+  p.innerHTML=`<div class="card"><span class="ring"></span><div class="hanko" id="hk">正解</div>
+  <div class="meta"><span>${i+1} / ${deck.length}</span><span>${mode==='te'?'て형':mode==='cul'?'문화·명소':'전체'}</span></div>
+  <div class="q ${c.jp?'jp':''}" style="${c.kr?'font-size:clamp(22px,5vw,30px)':''}"></div><p class="qs"></p>
+  <div class="opts ${c.kr?'kr':'jp'}">${opts.map((o,k)=>`<button data-k="${k}"></button>`).join('')}</div>
+  <div id="ex"></div><div class="row" id="nx" hidden><button class="btn" id="next">다음 →</button></div></div>`;
+  p.querySelector('.q').textContent=c.q;p.querySelector('.qs').textContent=c.s;
+  p.querySelectorAll('.opts button').forEach((b,k)=>{b.textContent=opts[k];b.onclick=()=>pick(b,opts[k],c)});
+}
+function pick(b,v,c){
+  const bs=document.querySelectorAll('.opts button');bs.forEach(x=>{x.disabled=true;if(x.textContent===c.a)x.classList.add('right')});
+  if(v===c.a){sc++;$('hk').classList.add('on')}else{sw++;b.classList.add('wrong');miss.push(c)}
+  $('sc').textContent=sc;$('sw').textContent=sw;
+  $('ex').innerHTML=`<div class="exp">${c.exp}</div>`;$('nx').hidden=false;$('next').onclick=()=>{i++;render()};$('next').focus();
+}
+const tabs={te:'t-te',cul:'t-cul',mix:'t-mix',note:'t-note'};
+Object.entries(tabs).forEach(([m,id])=>$(id).onclick=()=>{
+  Object.values(tabs).forEach(t=>$(t).setAttribute('aria-selected',t===id));
+  const isNote=m==='note';$('notes').hidden=!isNote;$('play').hidden=isNote;if(!isNote)start(m)});
+document.addEventListener('keydown',e=>{const n=$('next');if(e.key==='Enter'&&n&&!$('nx').hidden){n.click()}const k='1234'.indexOf(e.key);if(k>=0){const b=document.querySelectorAll('.opts button')[k];if(b&&!b.disabled)b.click()}});
+start('te');
+}
+</script>
+
+</body>
+</html>
